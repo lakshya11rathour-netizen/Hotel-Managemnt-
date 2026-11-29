@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Book Your Stay - PrinceTon Hotel</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <script>
+        if (!localStorage.getItem('currentUser')) {
+            window.location.href = 'user-login.html?redirect=' + encodeURIComponent(window.location.href);
+        }
+    </script>
+    <nav class="navbar">
+        <div class="logo">PrinceTon Hotel</div>
+        <ul class="nav-links">
+            <li><a href="index.html">Home</a></li>
+            <li><a href="our-rooms.html">Rooms</a></li>
+            <li><a href="my-bookings.html">My Bookings</a></li>
+            <li><a href="contact.html">Contact Us</a></li>
+            <li><a href="admin.html">Admin</a></li>
+            <li id="authNav"><a href="user-login.html" class="btn-nav-login">Login</a></li>
+        </ul>
+    </nav>
+
+    <div class="booking-page-container">
+        <div id="bookingContent" class="booking-wrapper">
+            <!-- Room Summary Column -->
+            <div class="booking-room-summary">
+                <img id="roomImg" src="images/room1.jpg" alt="Selected Room">
+                <h3 id="roomTitle">Deluxe Room</h3>
+                <p id="roomAmenities" class="room-amenities"></p>
+                <div class="room-price">₹<span id="roomPrice">0</span> <small style="font-size: 13px; color: #777; font-weight: normal;">/ night</small></div>
+
+                <div class="price-breakdown">
+                    <p>Duration: <span id="stayNights">1</span> night(s)</p>
+                    <div class="total-row">
+                        <span>Total Payable:</span>
+                        <span style="color: #f39c12;">₹<span id="totalAmount">0</span></span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Booking Form Column -->
+            <div class="booking-form-card">
+                <h2>Guest Information</h2>
+                <form id="reservationForm">
+                    <div class="form-group">
+                        <label>Full Name *</label>
+                        <input type="text" id="guestName" placeholder="e.g. Rahul Sharma" required>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Mobile Number *</label>
+                            <input type="tel" id="guestPhone" placeholder="10-digit number" pattern="[0-9]{10}" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Number of Guests *</label>
+                            <input type="number" id="guestCount" min="1" max="10" value="1" required>
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Check-in Date *</label>
+                            <input type="date" id="checkInDate" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Check-out Date *</label>
+                            <input type="date" id="checkOutDate" required>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="btn-confirm-booking">Confirm Booking</button>
+                </form>
+            </div>
+        </div>
+
+        <!-- Success Message (Initially Hidden) -->
+        <div id="successCard" class="booking-success-card" style="display: none;">
+            <div style="font-size: 45px; margin-bottom: 8px;">✅</div>
+            <h2>Booking Confirmed!</h2>
+            <p id="successMessage">Thank you for your reservation. Our team will contact you shortly.</p>
+            <div id="successDetails" class="success-details-box"></div>
+            <div style="margin-top: 25px;">
+                <a href="our-rooms.html" class="banner-btn" style="margin-right: 10px;">Browse More Rooms</a>
+                <a href="index.html" class="banner-btn" style="background-color: #2c3e50;">Go to Home</a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Simple Footer -->
+    <footer class="footer">
+        <div class="footer-content">
+            <div class="footer-brand">
+                <h3>PrinceTon Hotel</h3>
+                <p>Luxury & Comfort at Best Prices</p>
+                <p>📞 +91 7451884542  &nbsp;|&nbsp; ✉️ info@grandhotel.com</p>
+            </div>
+            <div class="footer-links">
+                <a href="index.html">Home</a>
+                <a href="our-rooms.html">Rooms</a>
+                <a href="my-bookings.html">My Bookings</a>
+                <a href="contact.html">Contact Us</a>
+                <a href="admin.html">Admin</a>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <p>&copy; 2026 PrinceTon Hotel. All rights reserved.</p>
+        </div>
+    </footer>
+
+    <script>
+        const API_URL = 'http://localhost:3500/api';
+
+        // Extract Room details from URL query params
+        const params = new URLSearchParams(window.location.search);
+        const roomNumber = params.get('roomNumber') || '101';
+        const category = params.get('category') || 'Standard Room';
+        const pricePerNight = Number(params.get('price')) || 2000;
+        const image = params.get('image');
+        const amenities = params.get('amenities') || '';
+
+        // Populate room summary
+        document.getElementById('roomTitle').textContent = `${category} - Room ${roomNumber}`;
+        document.getElementById('roomPrice').textContent = pricePerNight.toLocaleString();
+        if (amenities) {
+            document.getElementById('roomAmenities').textContent = `✨ ${amenities}`;
+        }
+        if (image) {
+            document.getElementById('roomImg').src = image.startsWith('http') ? image : `http://localhost:3500/uploads/${image}`;
+        }
+
+        // Setup dates (Today & Tomorrow)
+        const today = new Date();
+        const tomorrow = new Date();
+        tomorrow.setDate(today.getDate() + 1);
+
+        const formatDate = d => d.toISOString().split('T')[0];
+
+        const checkInInput = document.getElementById('checkInDate');
+        const checkOutInput = document.getElementById('checkOutDate');
+
+        checkInInput.min = formatDate(today);
+        checkInInput.value = formatDate(today);
+        checkOutInput.min = formatDate(tomorrow);
+        checkOutInput.value = formatDate(tomorrow);
+
+        function calculateTotal() {
+            const checkIn = new Date(checkInInput.value);
+            const checkOut = new Date(checkOutInput.value);
+
+            if (checkOut <= checkIn) {
+                const nextDay = new Date(checkIn);
+                nextDay.setDate(checkIn.getDate() + 1);
+                checkOutInput.value = formatDate(nextDay);
+            }
+
+            const diffTime = Math.abs(new Date(checkOutInput.value) - new Date(checkInInput.value));
+            const diffDays = Math.max(1, Math.ceil(diffTime / (1000 * 60 * 60 * 24)));
+
+            document.getElementById('stayNights').textContent = diffDays;
+            document.getElementById('totalAmount').textContent = (diffDays * pricePerNight).toLocaleString();
+        }
+
+        checkInInput.addEventListener('change', () => {
+            const nextDay = new Date(checkInInput.value);
+            nextDay.setDate(nextDay.getDate() + 1);
+            checkOutInput.min = formatDate(nextDay);
+            calculateTotal();
+        });
+        checkOutInput.addEventListener('change', calculateTotal);
+
+        calculateTotal();
+
+        // Auto-fill if customer is logged in
+        const loggedUser = JSON.parse(localStorage.getItem('currentUser') || 'null');
+        if (loggedUser) {
+            if (loggedUser.name) document.getElementById('guestName').value = loggedUser.name;
+            if (loggedUser.phone) document.getElementById('guestPhone').value = loggedUser.phone;
+        }
+
+        // Submit Booking
+        document.getElementById('reservationForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+
+            const nights = parseInt(document.getElementById('stayNights').textContent);
+            const totalAmount = nights * pricePerNight;
+
+            const bookingData = {
+                guestName: document.getElementById('guestName').value,
+                phone: document.getElementById('guestPhone').value,
+                email: loggedUser ? loggedUser.email : '',
+                roomNumber,
+                category,
+                checkIn: checkInInput.value,
+                checkOut: checkOutInput.value,
+                guests: Number(document.getElementById('guestCount').value),
+                totalAmount,
+                status: 'Pending'
+            };
+
+            try {
+                const res = await fetch(`${API_URL}/bookings`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(bookingData)
+                });
+
+                if (res.ok) {
+                    localStorage.setItem('customerPhone', bookingData.phone);
+                    document.getElementById('bookingContent').style.display = 'none';
+                    document.getElementById('successCard').style.display = 'block';
+                    document.getElementById('successMessage').textContent = 
+                        `Thank you ${bookingData.guestName}! Your reservation has been placed successfully.`;
+                    document.getElementById('successDetails').innerHTML = `
+                        <div><span>Room:</span><strong>${bookingData.category} - Room ${bookingData.roomNumber}</strong></div>
+                        <div><span>Dates:</span><span>${bookingData.checkIn} to ${bookingData.checkOut} (${nights} night${nights > 1 ? 's' : ''})</span></div>
+                        <div><span>Guests:</span><span>${bookingData.guests} Guest(s)</span></div>
+                        <div><span>Mobile:</span><span>${bookingData.phone}</span></div>
+                        <div><span>Total Amount:</span><span style="color:#f39c12; font-weight:bold;">₹${totalAmount.toLocaleString()}</span></div>
+                    `;
+                } else {
+                    alert('Error saving booking. Please try again.');
+                }
+            } catch (err) {
+                console.error('Booking submission failed:', err);
+                alert('Could not connect to server to submit booking.');
+            }
+        });
+    </script>
+    <script src="js/auth.js"></script>
+</body>
+</html>

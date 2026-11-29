@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Bookings - PrinceTon Hotel</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="logo">PrinceTon Hotel</div>
+        <ul class="nav-links">
+            <li><a href="index.html">Home</a></li>
+            <li><a href="our-rooms.html">Rooms</a></li>
+            <li><a href="my-bookings.html">My Bookings</a></li>
+            <li><a href="contact.html">Contact Us</a></li>
+            <li><a href="admin.html">Admin</a></li>
+            <li id="authNav"><a href="user-login.html" class="btn-nav-login">Login</a></li>
+        </ul>
+    </nav>
+
+    <div class="booking-page-container" style="max-width: 800px; margin: 40px auto; padding: 0 20px;">
+        <div class="section-title">
+            <span class="sub-title">Reservations</span>
+            <h2 id="pageHeading">My Bookings</h2>
+            <p id="userEmailSub" style="color: #666; font-size: 14px; margin-top: 5px; display: none;"></p>
+        </div>
+
+        <!-- Bookings Container -->
+        <div id="bookingsList" style="width: 100%;">
+            <!-- Dynamically populated -->
+        </div>
+    </div>
+
+    <!-- Simple Footer -->
+    <footer class="footer">
+        <div class="footer-content">
+            <div class="footer-brand">
+                <h3>PrinceTon Hotel</h3>
+                <p>Luxury & Comfort at Best Prices</p>
+                <p>📞 +91 74518884542 &nbsp;|&nbsp; ✉️ lakshya11rathour@gmail.com.com</p>
+            </div>
+            <div class="footer-links">
+                <a href="index.html">Home</a>
+                <a href="our-rooms.html">Rooms</a>
+                <a href="my-bookings.html">My Bookings</a>
+                <a href="contact.html">Contact Us</a>
+                <a href="admin.html">Admin</a>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <p>&copy; 2026 PrinceTon Hotel. All rights reserved.</p>
+        </div>
+    </footer>
+
+    <script>
+        const API_URL = 'http://localhost:3500/api';
+        const bookingsList = document.getElementById('bookingsList');
+        const pageHeading = document.getElementById('pageHeading');
+        const userEmailSub = document.getElementById('userEmailSub');
+
+        const loggedUser = JSON.parse(localStorage.getItem('currentUser') || 'null');
+
+        if (!loggedUser) {
+            // Not logged in prompt
+            bookingsList.innerHTML = `
+                <div style="background: #fff; padding: 40px 20px; border-radius: 8px; text-align: center; border: 1px solid #e9ecef; box-shadow: 0 2px 8px rgba(0,0,0,0.05);">
+                    <h3 style="color: #2c3e50; margin-bottom: 10px;">Please Log In</h3>
+                    <p style="color: #666; font-size: 15px; margin-bottom: 20px;">Log in with your account to view your reservations.</p>
+                    <a href="user-login.html?redirect=my-bookings.html" class="btn-confirm-booking" style="display: inline-block; width: auto; padding: 12px 30px; text-decoration: none;">Login Now</a>
+                </div>
+            `;
+        } else {
+            pageHeading.textContent = `Bookings for ${loggedUser.name}`;
+            userEmailSub.textContent = `Account: ${loggedUser.email}`;
+            userEmailSub.style.display = 'block';
+
+            loadUserBookings(loggedUser.email);
+        }
+
+        async function loadUserBookings(email) {
+            bookingsList.innerHTML = '<p style="text-align: center; color: #777;">Loading your bookings...</p>';
+
+            try {
+                const res = await fetch(`${API_URL}/bookings?email=${encodeURIComponent(email)}`);
+                const userBookings = await res.json();
+
+                if (!res.ok) {
+                    bookingsList.innerHTML = '<p style="text-align: center; color: red;">Failed to load bookings.</p>';
+                    return;
+                }
+
+                if (userBookings.length === 0) {
+                    bookingsList.innerHTML = `
+                        <div style="background: #fff; padding: 35px 20px; border-radius: 8px; text-align: center; border: 1px solid #e9ecef; box-shadow: 0 2px 8px rgba(0,0,0,0.05);">
+                            <p style="color: #666; font-size: 16px; margin-bottom: 15px;">No bookings found for <strong>${email}</strong>.</p>
+                            <a href="our-rooms.html" class="banner-btn">Book a Room Now</a>
+                        </div>
+                    `;
+                    return;
+                }
+
+                bookingsList.innerHTML = '';
+                userBookings.forEach(b => {
+                    const badgeClass = b.status === 'Confirmed' ? 'confirmed' : (b.status === 'Cancelled' ? 'cancelled' : 'pending');
+
+                    bookingsList.innerHTML += `
+                        <div style="background: #fff; border-radius: 8px; border: 1px solid #e9ecef; box-shadow: 0 2px 8px rgba(0,0,0,0.05); padding: 22px; margin-bottom: 20px;">
+                            <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #eee; padding-bottom: 12px; margin-bottom: 14px; flex-wrap: wrap; gap: 10px;">
+                                <h3 style="color: #2c3e50; font-size: 18px; margin: 0;">${b.category} - Room ${b.roomNumber}</h3>
+                                <span class="badge ${badgeClass}">${b.status}</span>
+                            </div>
+                            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 12px; font-size: 14px; color: #555;">
+                                <div><strong style="color: #333;">Guest:</strong><br>${b.guestName}</div>
+                                <div><strong style="color: #333;">Check-in:</strong><br>${b.checkIn}</div>
+                                <div><strong style="color: #333;">Check-out:</strong><br>${b.checkOut}</div>
+                                <div><strong style="color: #333;">Guests:</strong><br>${b.guests || 1} Person(s)</div>
+                                <div><strong style="color: #333;">Total Amount:</strong><br><span style="color: #f39c12; font-weight: bold; font-size: 16px;">₹${Number(b.totalAmount || 0).toLocaleString()}</span></div>
+                            </div>
+                        </div>
+                    `;
+                });
+            } catch (err) {
+                console.error('Error fetching user bookings:', err);
+                bookingsList.innerHTML = '<p style="text-align: center; color: red;">Failed to load bookings. Please try again later.</p>';
+            }
+        }
+    </script>
+    <script src="js/auth.js"></script>
+</body>
+</html>

@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard - Grand Hotel</title>
+    <link rel="stylesheet" href="css/style.css">
+    <script>
+        if (sessionStorage.getItem('isAdmin') !== 'true') {
+            window.location.href = 'login.html';
+        }
+        function logout() {
+            sessionStorage.removeItem('isAdmin');
+            window.location.href = 'login.html';
+        }
+    </script>
+</head>
+<body>
+    <nav class="navbar">
+        <div class="logo">Admin Dashboard</div>
+        <ul class="nav-links">
+            <li><a href="admin.html">Dashboard</a></li>
+            <li><a href="categories.html">Categories</a></li>
+            <li><a href="rooms.html">Rooms</a></li>
+            <li><a href="index.html">View Site</a></li>
+            <li><a href="#" onclick="logout()" style="color: #e74c3c;">Logout</a></li>
+        </ul>
+    </nav>
+
+    <div class="admin-container">
+        <div class="stats-grid">
+            <div class="stat-card">
+                <h3>Total Bookings</h3>
+                <p id="totalBookingsCount">0</p>
+            </div>
+            <div class="stat-card">
+                <h3>Available Rooms</h3>
+                <p id="availableRoomsCount">0</p>
+            </div>
+            <div class="stat-card">
+                <h3>Pending Bookings</h3>
+                <p id="pendingBookingsCount">0</p>
+            </div>
+        </div>
+
+        <div class="table-container">
+            <div class="table-header">
+                <h3>Recent Bookings</h3>
+            </div>
+            <table class="admin-table">
+                <thead>
+                    <tr>
+                        <th>Guest</th>
+                        <th>Room</th>
+                        <th>Check-in</th>
+                        <th>Check-out</th>
+                        <th>Total</th>
+                        <th>Status</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody id="bookingsTableBody">
+                    <!-- Populated dynamically from backend -->
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <script>
+        const API_URL = 'http://localhost:3500/api';
+
+        async function loadDashboard() {
+            try {
+                // Fetch bookings
+                const resBookings = await fetch(`${API_URL}/bookings`);
+                const bookings = await resBookings.json();
+
+                // Fetch rooms
+                const resRooms = await fetch(`${API_URL}/rooms`);
+                const rooms = await resRooms.json();
+
+                // Update stats
+                document.getElementById('totalBookingsCount').textContent = bookings.length;
+                document.getElementById('availableRoomsCount').textContent = rooms.length;
+                document.getElementById('pendingBookingsCount').textContent = bookings.filter(b => b.status === 'Pending').length;
+
+                // Render table
+                const tbody = document.getElementById('bookingsTableBody');
+                tbody.innerHTML = '';
+
+                if (bookings.length === 0) {
+                    tbody.innerHTML = '<tr><td colspan="7" style="text-align:center; color:#777;">No bookings received yet.</td></tr>';
+                    return;
+                }
+
+                bookings.forEach(b => {
+                    const badgeClass = b.status === 'Confirmed' ? 'confirmed' : (b.status === 'Cancelled' ? 'cancelled' : 'pending');
+                    const actionBtn = b.status === 'Pending' 
+                        ? `<button class="btn-confirm" onclick="updateStatus('${b._id}', 'Confirmed')">Approve</button> <button class="btn-cancel" onclick="updateStatus('${b._id}', 'Cancelled')">Cancel</button>`
+                        : `<span style="font-size:12px; color:#888;">${b.status}</span>`;
+
+                    tbody.innerHTML += `
+                        <tr>
+                            <td>
+                                <strong>${b.guestName}</strong>
+                                <br><small style="color:#777;">📱 ${b.phone}</small>
+                                ${b.email ? `<br><small style="color:#777;">✉️ ${b.email}</small>` : ''}
+                            </td>
+                            <td>${b.category} - Room ${b.roomNumber}</td>
+                            <td>${b.checkIn}</td>
+                            <td>${b.checkOut}</td>
+                            <td>₹${Number(b.totalAmount || 0).toLocaleString()}</td>
+                            <td><span class="badge ${badgeClass}">${b.status}</span></td>
+                            <td>${actionBtn}</td>
+                        </tr>
+                    `;
+                });
+            } catch (err) {
+                console.error('Error loading dashboard:', err);
+            }
+        }
+
+        async function updateStatus(id, status) {
+            try {
+                await fetch(`${API_URL}/bookings/${id}/status`, {
+                    method: 'PUT',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ status })
+                });
+                loadDashboard();
+            } catch (err) {
+                console.error('Error updating booking status:', err);
+            }
+        }
+
+        loadDashboard();
+    </script>
+</body>
+</html>

@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Guest Login - PrinceTon Hotel</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <script>
+        // Redirect if already logged in
+        if (localStorage.getItem('currentUser')) {
+            window.location.href = 'my-bookings.html';
+        }
+    </script>
+
+    <nav class="navbar">
+        <div class="logo">PrinceTon Hotel</div>
+        <ul class="nav-links">
+            <li><a href="index.html">Home</a></li>
+            <li><a href="our-rooms.html">Rooms</a></li>
+            <li><a href="my-bookings.html">My Bookings</a></li>
+            <li><a href="contact.html">Contact Us</a></li>
+            <li><a href="admin.html">Admin</a></li>
+            <li id="authNav"><a href="user-login.html" class="btn-nav-login">Login</a></li>
+        </ul>
+    </nav>
+
+    <div class="login-container">
+        <div class="login-card">
+            <div class="login-header">
+                <h2>Guest Login</h2>
+            </div>
+            <div class="login-body">
+                <div id="loginError" class="login-error" style="display: none;"></div>
+
+                <form id="userLoginForm">
+                    <div class="form-group">
+                        <label>Email Address *</label>
+                        <input type="email" id="custEmail" placeholder="Enter your email" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Password *</label>
+                        <input type="password" id="custPassword" placeholder="Enter your password" required>
+                    </div>
+
+                    <button type="submit" class="btn-login">Login</button>
+                </form>
+
+                <div style="text-align: center; margin-top: 18px; font-size: 13px; color: #666;">
+                    Not registered? <a href="register.html" style="color: #f39c12; font-weight: 600; text-decoration: none;">Register here</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const API_URL = 'http://localhost:3500/api';
+
+        document.getElementById('userLoginForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+
+            const email = document.getElementById('custEmail').value.trim();
+            const password = document.getElementById('custPassword').value.trim();
+            const errorDiv = document.getElementById('loginError');
+            errorDiv.style.display = 'none';
+
+            try {
+                const res = await fetch(`${API_URL}/login`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ email, password })
+                });
+
+                const data = await res.json();
+
+                if (!res.ok) {
+                    errorDiv.textContent = data.error || 'Login failed';
+                    errorDiv.style.display = 'block';
+                    return;
+                }
+
+                localStorage.setItem('currentUser', JSON.stringify(data));
+
+                const params = new URLSearchParams(window.location.search);
+                const redirect = params.get('redirect') || 'my-bookings.html';
+                window.location.href = redirect;
+            } catch (err) {
+                console.error('Login error:', err);
+                errorDiv.textContent = 'Could not connect to server. Please try again.';
+                errorDiv.style.display = 'block';
+            }
+        });
+    </script>
+    <script src="js/auth.js"></script>
+</body>
+</html>

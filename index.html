@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hotel Management</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="logo">Hotel PrinceTon</div>
+        <ul class="nav-links">
+            <li><a href="index.html">Home</a></li>
+            <li><a href="our-rooms.html">Rooms</a></li>
+            <li><a href="my-bookings.html">My Bookings</a></li>
+            <li><a href="contact.html">Contact Us</a></li>
+            <li><a href="admin.html">Admin</a></li>
+            <li id="authNav"><a href="user-login.html" class="btn-nav-login">Login</a></li>
+        </ul>
+    </nav>
+
+    <div class="banner">
+        <h1> Welcome Hotel PrinceTon</h1>
+        <p>Luxury & Comfort at Best Prices</p>
+        <a href="our-rooms.html" class="banner-btn">Explore Rooms</a>
+    </div>
+
+    <!-- Room Categories Section -->
+    <div class="categories-section" id="categories">
+        <div class="section-title">
+            <span class="sub-title">Accommodations</span>
+            <h2>Our Room Categories</h2>
+        </div>
+        <div class="categories-grid" id="categoriesGrid">
+            <!-- Dynamically populated from backend -->
+        </div>
+    </div>
+
+    <!-- Image Gallery Section -->
+    <div class="gallery-section" id="gallery">
+        <div class="section-title">
+            <span class="sub-title">Explore</span>
+            <h2>Photo Gallery</h2>
+        </div>
+        <div class="gallery-grid">
+            <div class="gallery-item"><img src="images/gallery1.jpg" alt="Gallery 1"></div>
+            <div class="gallery-item"><img src="images/gallery2.jpg" alt="Gallery 2"></div>
+            <div class="gallery-item"><img src="images/gallery3.jpg" alt="Gallery 3"></div>
+            <div class="gallery-item"><img src="images/gallery4.jpg" alt="Gallery 4"></div>
+            <div class="gallery-item"><img src="images/gallery5.jpg" alt="Gallery 5"></div>
+            <div class="gallery-item"><img src="images/gallery6.jpg" alt="Gallery 6"></div>
+            <div class="gallery-item"><img src="images/gallery7.jpg" alt="Gallery 7"></div>
+            <div class="gallery-item"><img src="images/gallery8.jpg" alt="Gallery 8"></div>
+        </div>
+    </div>
+
+    <!-- Customer Reviews Section -->
+    <div class="reviews-section" id="reviews">
+        <div class="section-title">
+            <span class="sub-title">Testimonials</span>
+            <h2>Guest Reviews</h2>
+        </div>
+        <div class="reviews-grid">
+            <div class="review-card">
+                <div class="review-stars">★★★★★</div>
+                <p class="review-text">"Outstanding service and very comfortable rooms. The booking process was smooth and hassle-free."</p>
+                <div class="reviewer-info">
+                    <h4>Rahul Sharma</h4>
+                    <span>Deluxe Suite Guest</span>
+                </div>
+            </div>
+            <div class="review-card">
+                <div class="review-stars">★★★★★</div>
+                <p class="review-text">"Loved the peaceful ambiance and clean amenities. Will definitely stay here again on my next trip."</p>
+                <div class="reviewer-info">
+                    <h4>Priya Patel</h4>
+                    <span>Double Room Guest</span>
+                </div>
+            </div>
+            <div class="review-card">
+                <div class="review-stars">★★★★★</div>
+                <p class="review-text">"Great location and excellent hospitality. The staff made our family vacation truly memorable."</p>
+                <div class="reviewer-info">
+                    <h4>Amit Verma</h4>
+                    <span>Presidential Suite Guest</span>
+                </div>
+            </div>
+            <div class="review-card">
+                <div class="review-stars">★★★★★</div>
+                <p class="review-text">"Booking online was seamless and instant. Checking my bookings and status was super easy!"</p>
+                <div class="reviewer-info">
+                    <h4>Sneha Kapoor</h4>
+                    <span>Executive Suite Guest</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Simple Footer -->
+    <footer class="footer">
+        <div class="footer-content">
+            <div class="footer-brand">
+                <h3>Hotel PrinceTon</h3>
+                <p>Luxury & Comfort at Best Prices</p>
+                <p>📞 +91 7451884542 &nbsp;|&nbsp; ✉️ lakshya11rathour@gmail.com.com</p>
+            </div>
+            <div class="footer-links">
+                <a href="index.html">Home</a>
+                <a href="our-rooms.html">Rooms</a>
+                <a href="my-bookings.html">My Bookings</a>
+                <a href="contact.html">Contact Us</a>
+                <a href="admin.html">Admin</a>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <p>&copy; 2026 Hotel PrinceTon. All rights reserved.</p>
+        </div>
+    </footer>
+
+    <script>
+        const API_URL = 'http://localhost:3500/api';
+
+        async function loadUserCategories() {
+            try {
+                const res = await fetch(`${API_URL}/categories`);
+                const categories = await res.json();
+                
+                const grid = document.getElementById('categoriesGrid');
+                grid.innerHTML = '';
+
+                categories.forEach((cat, index) => {
+                    const imageNum = (index % 4) + 1;
+
+                    grid.innerHTML += `
+                        <a href="our-rooms.html" class="category-card">
+                            <img src="images/room${imageNum}.jpg" alt="${cat.name}">
+                            <div class="category-info">
+                                <h3>${cat.name}</h3>
+                                <p class="category-price">Starts from <span>₹${Number(cat.price).toLocaleString()}</span> / night</p>
+                            </div>
+                        </a>
+                    `;
+                });
+            } catch (err) {
+                console.error('Error loading categories:', err);
+            }
+        }
+
+        loadUserCategories();
+    </script>
+    <script src="js/auth.js"></script>
+</body>
+</html>

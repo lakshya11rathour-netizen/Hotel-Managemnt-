@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Our Rooms - Hotel PrinceTon</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="logo">Hotel PrinceTon</div>
+        <ul class="nav-links">
+            <li><a href="index.html">Home</a></li>
+            <li><a href="our-rooms.html">Rooms</a></li>
+            <li><a href="my-bookings.html">My Bookings</a></li>
+            <li><a href="contact.html">Contact Us</a></li>
+            <li><a href="admin.html">Admin</a></li>
+            <li id="authNav"><a href="user-login.html" class="btn-nav-login">Login</a></li>
+        </ul>
+    </nav>
+
+    <!-- Rooms Page Content -->
+    <div class="categories-section" style="margin-top: 40px;">
+        <div class="categories-grid" id="roomsGrid">
+            <!-- Dynamically populated from /api/rooms -->
+        </div>
+    </div>
+
+    <!-- Simple Footer -->
+    <footer class="footer">
+        <div class="footer-content">
+            <div class="footer-brand">
+                <h3>Hotel PrinceTon</h3>
+                <p>Luxury & Comfort at Best Prices</p>
+                <p>📞 +91 7451884542 &nbsp;|&nbsp; ✉️lakshya11rathour@gmail.com.com</p>
+            </div>
+            <div class="footer-links">
+                <a href="index.html">Home</a>
+                <a href="our-rooms.html">Rooms</a>
+                <a href="my-bookings.html">My Bookings</a>
+                <a href="contact.html">Contact Us</a>
+                <a href="admin.html">Admin</a>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <p>&copy; 2026 Hotel PrinceTon. All rights reserved.</p>
+        </div>
+    </footer>
+
+    <script>
+        const API_URL = 'http://localhost:3500/api';
+
+        async function loadRooms() {
+            try {
+                const res = await fetch(`${API_URL}/rooms`);
+                const rooms = await res.json();
+                const grid = document.getElementById('roomsGrid');
+                grid.innerHTML = '';
+
+                if (rooms.length === 0) {
+                    grid.innerHTML = '<p style="grid-column: 1/-1; color: #777;">No rooms added yet. Check back soon!</p>';
+                    return;
+                }
+
+                rooms.forEach(room => {
+                    const imgSrc = room.image ? `http://localhost:3500/uploads/${room.image}` : 'images/room1.jpg';
+                    const amenitiesHtml = room.amenities ? `<p class="room-amenities">✨ ${room.amenities}</p>` : '';
+                    const bookingUrl = `booking.html?roomNumber=${encodeURIComponent(room.roomNumber)}&category=${encodeURIComponent(room.category)}&price=${room.price}&image=${encodeURIComponent(room.image || '')}&amenities=${encodeURIComponent(room.amenities || '')}`;
+
+                    grid.innerHTML += `
+                        <div class="category-card">
+                            <img src="${imgSrc}" alt="${room.category}">
+                            <div class="category-info">
+                                <h3>${room.category} - Room ${room.roomNumber}</h3>
+                                ${amenitiesHtml}
+                                <p class="category-price"><span>₹${Number(room.price).toLocaleString()}</span> / night</p>
+                                <a href="javascript:void(0)" onclick="bookRoom('${bookingUrl}')" class="btn-book">Book Now</a>
+                            </div>
+                        </div>
+                    `;
+                });
+            } catch (err) {
+                console.error('Error loading rooms:', err);
+            }
+        }
+
+        function bookRoom(url) {
+            if (!localStorage.getItem('currentUser')) {
+                window.location.href = `user-login.html?redirect=${encodeURIComponent(url)}`;
+            } else {
+                window.location.href = url;
+            }
+        }
+
+        loadRooms();
+    </script>
+    <script src="js/auth.js"></script>
+</body>
+</html>

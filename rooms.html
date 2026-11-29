@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Manage Rooms - Admin</title>
+    <link rel="stylesheet" href="css/style.css">
+    <script>
+        if (sessionStorage.getItem('isAdmin') !== 'true') {
+            window.location.href = 'login.html';
+        }
+        function logout() {
+            sessionStorage.removeItem('isAdmin');
+            window.location.href = 'login.html';
+        }
+    </script>
+</head>
+<body>
+    <nav class="navbar">
+        <div class="logo">Admin Dashboard</div>
+        <ul class="nav-links">
+            <li><a href="admin.html">Dashboard</a></li>
+            <li><a href="categories.html">Categories</a></li>
+            <li><a href="rooms.html">Rooms</a></li>
+            <li><a href="index.html">View Site</a></li>
+            <li><a href="#" onclick="logout()" style="color: #e74c3c;">Logout</a></li>
+        </ul>
+    </nav>
+
+    <div class="admin-container">
+        <div class="admin-card">
+            <div class="card-header">
+                <h3>Add Room</h3>
+            </div>
+            <form id="roomForm" class="admin-form" enctype="multipart/form-data">
+                <!-- Row 1: First two inputs -->
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Room Number</label>
+                        <input type="text" name="roomNumber" placeholder="e.g. 101" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Category</label>
+                        <select name="category" id="categorySelect" required>
+                            <option value="">Select Category</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Row 2: Price and Amenities -->
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Price (₹)</label>
+                        <input type="number" name="price" placeholder="e.g. 2500" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Amenities</label>
+                        <input type="text" name="amenities" placeholder="e.g. Free Wi-Fi, AC, TV, Breakfast">
+                    </div>
+                </div>
+
+                <!-- Row 3: Room Image -->
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Room Image</label>
+                        <input type="file" name="image" accept="image/*" required>
+                    </div>
+                </div>
+
+                <!-- Row 4: Submit Button -->
+                <div class="form-row">
+                    <button type="submit" class="btn-confirm">Add Room</button>
+                </div>
+            </form>
+        </div>
+
+        <div class="table-container">
+            <div class="table-header">
+                <h3>All Rooms</h3>
+            </div>
+            <table class="admin-table">
+                <thead>
+                    <tr>
+                        <th>Image</th>
+                        <th>Room No</th>
+                        <th>Category</th>
+                        <th>Price</th>
+                        <th>Amenities</th>
+                        <th>Status</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody id="roomsTableBody">
+                    <!-- Populated dynamically from backend -->
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <script>
+        const API_URL = 'http://localhost:3500/api';
+
+        // Load categories into select dropdown
+        async function loadCategories() {
+            try {
+                const res = await fetch(`${API_URL}/categories`);
+                const data = await res.json();
+                const select = document.getElementById('categorySelect');
+                select.innerHTML = '<option value="">Select Category</option>';
+                data.forEach(cat => {
+                    select.innerHTML += `<option value="${cat.name}">${cat.name}</option>`;
+                });
+            } catch (err) {
+                console.error('Error loading categories:', err);
+            }
+        }
+
+        // Load rooms into table
+        async function loadRooms() {
+            try {
+                const res = await fetch(`${API_URL}/rooms`);
+                const data = await res.json();
+                const tbody = document.getElementById('roomsTableBody');
+                tbody.innerHTML = '';
+                data.forEach(room => {
+                    tbody.innerHTML += `
+                        <tr>
+                            <td><img src="http://localhost:3500/uploads/${room.image}" alt="Room" class="table-thumb"></td>
+                            <td>${room.roomNumber}</td>
+                            <td>${room.category}</td>
+                            <td>₹${Number(room.price).toLocaleString()}</td>
+                            <td>${room.amenities || '-'}</td>
+                            <td><span class="badge confirmed">${room.status || 'Available'}</span></td>
+                            <td><button class="btn-cancel" onclick="deleteRoom('${room._id}')">Delete</button></td>
+                        </tr>
+                    `;
+                });
+            } catch (err) {
+                console.error('Error loading rooms:', err);
+            }
+        }
+
+        // Add Room form submission (FormData for file upload)
+        document.getElementById('roomForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const formData = new FormData(e.target);
+
+            try {
+                await fetch(`${API_URL}/rooms`, {
+                    method: 'POST',
+                    body: formData
+                });
+                e.target.reset();
+                loadRooms();
+            } catch (err) {
+                console.error('Error adding room:', err);
+            }
+        });
+
+        // Delete Room
+        async function deleteRoom(id) {
+            if (confirm('Delete this room?')) {
+                try {
+                    await fetch(`${API_URL}/rooms/${id}`, { method: 'DELETE' });
+                    loadRooms();
+                } catch (err) {
+                    console.error('Error deleting room:', err);
+                }
+            }
+        }
+
+        loadCategories();
+        loadRooms();
+    </script>
+</body>
+</html>

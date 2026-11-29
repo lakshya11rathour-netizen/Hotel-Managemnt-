@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Login - PrinceTon Hotel</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <script>
+        // Redirect if already logged in
+        if (sessionStorage.getItem('isAdmin') === 'true') {
+            window.location.href = 'admin.html';
+        }
+    </script>
+
+    <div class="login-container">
+        <div class="login-card">
+            <div class="login-header">
+                <h2>Admin Login</h2>
+            </div>
+            <div class="login-body">
+                <div id="loginError" class="login-error" style="display: none;"></div>
+
+                <form id="loginForm">
+                    <div class="form-group">
+                        <label>Admin ID</label>
+                        <input type="text" id="adminId" placeholder="Enter admin ID" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Password</label>
+                        <input type="password" id="adminPassword" placeholder="Enter password" required>
+                    </div>
+
+                    <button type="submit" class="btn-login">Login</button>
+                </form>
+
+                <div style="text-align: center; margin-top: 18px;">
+                    <a href="index.html" style="color: #666; font-size: 13px; text-decoration: none;">← Back to Hotel Website</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.getElementById('loginForm').addEventListener('submit', (e) => {
+            e.preventDefault();
+
+            const id = document.getElementById('adminId').value.trim();
+            const pass = document.getElementById('adminPassword').value.trim();
+            const errorDiv = document.getElementById('loginError');
+
+            // Hardcoded credentials
+            if (id === 'admin' && pass === '123') {
+                sessionStorage.setItem('isAdmin', 'true');
+                window.location.href = 'admin.html';
+            } else {
+                errorDiv.textContent = 'Invalid Admin ID or Password';
+                errorDiv.style.display = 'block';
+            }
+        });
+    </script>
+</body>
+</html>
